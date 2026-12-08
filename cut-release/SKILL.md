@@ -87,7 +87,7 @@ done
 
 Recent notes typically have a one-line intro (small releases just say "This is a maintenance release:" followed by a short list). Always use exactly the `## Security`, `## New features`, `## Fixes`, `## Changes` headings and `- ` bullets, even if the repo's recent releases use different conventions. Some repos repeat a standing banner (a blockquote about a major version or migration) in every release. If recent releases carry one, include it by default, copied from the latest release and placed where it appears there, and mention that you did so. Ale may tell you to drop or change it.
 
-Print the drafted release notes in the chat as Markdown, inside a fenced ```` ```markdown ```` code block so Ale can copy the raw text. Use the standard headings and `- ` bullets, one bullet per item with its short hash or PR number. Keep the block to the notes themselves; put commentary outside it.
+Print the drafted release notes in the chat as Markdown, inside a fenced ```` ```markdown ```` code block so Ale can copy the raw text. Use the standard headings and `- ` bullets, one bullet per item with its PR number (if no PR, skip that). Keep the block to the notes themselves; put commentary outside it.
 
 Show Ale: the last tag, `$SHA` shortened, the range base and commit count, the drafted notes (as the Markdown block above), anything you were unsure how to classify, and how many commits you skipped and why. If the selected range is empty, report that before proposing another release. Then ask for the final notes and the release type. List what each type would produce, e.g. patch → v1.2.4, minor → v1.3.0, major → v2.0.0, pre-release → v1.3.0-rc.1. Compute stable bumps from the last stable version. Ale decides the bump. You may point out changes that look breaking (removed flags, config or API changes), but do not pick for him.
 
@@ -140,11 +140,13 @@ After approval, fetch again and repeat the branch, clean-tree, and pinned-commit
 
 ```sh
 test "$(git rev-parse "refs/tags/$TAG")" = "$TAG_OBJECT"   # stop if the reviewed tag changed
-git -c push.followTags=false push origin "refs/tags/$TAG:refs/tags/$TAG"
+git -c push.followTags=false push origin "refs/tags/${TAG}:refs/tags/${TAG}"
 git ls-remote --exit-code --tags origin "refs/tags/$TAG"   # object ID must equal $TAG_OBJECT
 ```
 
 Disabling `push.followTags` prevents a local setting from publishing other annotated tags. If push reports a network error, check the remote object ID before retrying; the server may already have accepted it. Never recreate the tag on a retry.
+
+Write the variable with braces (`${TAG}`) when a colon follows it. In zsh, `$TAG:r` is read as a modifier that strips the extension, so `v3.0.1` becomes `v3.0` and the refspec comes out wrong.
 
 Delete `$NOTES` only after confirming the matching remote tag. Give Ale the release URL (`https://github.com/OWNER/REPO/releases/tag/$TAG`) and, if `gh` is available, the run for this tag and commit (`gh run list --commit "$SHA" --limit 10`). The URL is the expected location until the workflow publishes the release; do not claim publishing succeeded solely because the tag landed. Do not babysit CI unless asked.
 
