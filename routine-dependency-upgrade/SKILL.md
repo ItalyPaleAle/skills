@@ -40,7 +40,7 @@ Choose the `tailscale.com` version only from the official [Tailscale changelog f
 
 Use the package manager and version specified by the project. Check `.node-version`, `.nvmrc`, `.tool-versions`, Volta, `engines.node` and deployment pins against the [Node.js release schedule](https://nodejs.org/en/about/previous-releases). Warn with the file, version and end-of-life date for unsupported lines. Flag inconsistent pins. Leave runtime migrations and changes to published support ranges for explicit requests.
 
-Update external direct dependencies in `dependencies`, `devDependencies` and `optionalDependencies` across workspace members. Preserve range style, local links, overrides, patches and peer contracts. Update shared pnpm catalog entries at their source, keeping `catalog:` references intact. Check related packages together for peer compatibility.
+Update external direct dependencies in `dependencies`, `devDependencies` and `optionalDependencies` across workspace members. Pin exact versions (e.g., `"1.2.3"` instead of `"^1.2.3"`), while preserving local links, overrides, patches and peer contracts. Update shared pnpm catalog entries at their source, keeping `catalog:` references intact. Check related packages together for peer compatibility.
 
 Regenerate each affected lockfile with its own manager from the owning root. Keep resolver-required changes only. Verify actual direct resolutions against the selected versions and cooldowns, then validate with `pnpm install --frozen-lockfile` or `npm ci` in a clean environment.
 
@@ -50,7 +50,7 @@ Check all Dockerfile and Containerfile variants, including build stages, build a
 
 Inspect workflows, reusable workflows and local composite actions. Follow version-file references to their source. Check setup steps, matrices, package manager pins and directly referenced external actions. Preserve intentional compatibility test matrices.
 
-Update compatible action releases using the repository's pinning convention. For SHA pins, verify the upstream release commit and update the version comment. For `.github/workflows/actions.lock`, regenerate and verify with the repository's lock tooling. Never drop a pin or hand-edit a generated lock. If workflow permissions or tooling are missing, report the proposed updates and complete independent work without changing credentials or permissions.
+Update compatible action releases and switch workflows to [Workflow dependency lockfiles](https://docs.github.com/en/actions/security-for-github-actions/locking-action-dependencies-in-a-repository-s-workflows/workflow-dependency-lockfiles) (`.github/workflows/actions.lock`) if they aren't already using them, regenerating and verifying the lockfile with the lock tooling (such as `gh actions-lock`). For references not covered by workflow dependency lockfiles (such as reusable workflows) or repositories where lockfiles cannot be adopted, keep the repository's pinning convention; for SHA pins, verify the upstream release commit and update the version comment. Never drop a pin or hand-edit a generated lock. If workflow permissions or tooling are missing, report the proposed updates and complete independent work without changing credentials or permissions.
 
 ## Verify and report
 
