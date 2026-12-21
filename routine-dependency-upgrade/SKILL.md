@@ -54,6 +54,6 @@ Update compatible action releases and switch workflows to [Workflow dependency l
 
 ## Verify and report
 
-Run the repository's relevant lint, typecheck, test and build targets, including race tests where configured. Avoid deployment or production migrations. Review the diff for unrelated churn and isolate incompatible upgrades so the remaining changes can ship.
+Run the repository's relevant lint, typecheck, test and build targets, including race tests where configured. If you update a linter or formatter (such as `golangci-lint`, `oxfmt`, `oxlint` or `biome`), run its checks and fix any failures. Avoid deployment or production migrations. Review the diff for unrelated churn and isolate incompatible upgrades so the remaining changes can ship.
 
 Summarize changes and checks per repository, including failures, skipped checks and runtime warnings. List only direct dependencies still behind latest, with selected version, latest version, reason and, for cooldowns, publication and eligibility times in UTC. Include partial upgrades. If nothing changed, say why.
